@@ -1,5 +1,6 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { loadTasks, saveTasks } from './taskStorage'
 import type { Task, TaskPriority, TaskStatus } from './types/task'
 import './App.css'
 
@@ -75,7 +76,7 @@ function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
 }
 
 export default function App() {
-  const [tasks, setTasks] = useState<Task[]>([])
+  const [tasks, setTasks] = useState(loadTasks)
   const nextTaskId = useRef(1)
   const [editingId, setEditingId] = useState<string | null>(null)
 
@@ -83,9 +84,19 @@ export default function App() {
   const filterId = useId()
   const visibleTasks = filter === 'all' ? tasks : tasks.filter((task) => task.status === filter)
 
+  useEffect(() => {
+    saveTasks(tasks)
+  }, [tasks])
+
   function addTask(title: string, priority: TaskPriority) {
+    let id = String(nextTaskId.current++)
+    const existingIds = new Set(tasks.map((task) => task.id))
+    while (existingIds.has(id)) {
+      id = String(nextTaskId.current++)
+    }
+
     const task: Task = {
-      id: String(nextTaskId.current++),
+      id,
       title,
       status: 'pending',
       priority,
