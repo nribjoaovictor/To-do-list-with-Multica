@@ -253,11 +253,69 @@ A suíte cobre quatro cenários:
 
 Na TODO-6, os quatro testes passaram no Chromium e `npm run build` foi concluído. A inspeção visual verificou o layout, o foco visível por teclado e a ausência de rolagem horizontal em 1440 × 900 e em 390 × 844. A resolução móvel foi emulada no Chromium.
 
-## 14. Participação humana e uso de IA
 
-O desenvolvimento utilizou Mika e Codex Developer para planejamento e implementação, com apoio do ChatGPT na compreensão das ferramentas, elaboração de prompts, configuração do ambiente e documentação.
+### Resultados dos testes
 
-A participação humana incluiu definição do escopo, criação do repositório e workspace, configuração dos agentes, autorização das tarefas, correção da autenticação e revisão das entregas. O uso de IA não elimina a necessidade de validar o código e os resultados produzidos.
+Os testes automatizados foram executados utilizando o Playwright, validando os principais fluxos da aplicação.
+
+| Cenário testado | Resultado |
+|---|---|
+| Validação do título e cadastro com as três prioridades | Aprovado |
+| Edição de título, prioridade e exclusão de tarefas | Aprovado |
+| Conclusão, reabertura e filtragem por status | Aprovado |
+| Persistência dos dados após recarregar a página | Aprovado |
+
+**Resultados gerais:**
+
+- Testes executados: 4
+- Testes aprovados: 4
+- Testes reprovados: 0
+- Taxa de sucesso: 100%
+- Tempo total de execução: 2,2 segundos
+
+Todos os cenários automatizados foram aprovados, validando as funcionalidades testadas e a persistência dos dados utilizando LocalStorage.
+
+
+## Evidências de desenvolvimento
+
+Durante o desenvolvimento, foram registradas capturas de tela das principais etapas de planejamento, orquestração, execução e validação do projeto utilizando o Multica e o Codex.
+
+### Configuração do workspace
+
+![Workspace do Multica](docs/screenshots/01-multica-workspace.png)
+
+### Planejamento e definição das issues
+
+![Planejamento do projeto](docs/screenshots/02-project-planning.png)
+
+### Organização inicial do backlog
+
+![Backlog inicial](docs/screenshots/03-initial-backlog.png)
+
+### Integração com o GitHub
+
+![Primeiro Pull Request](docs/screenshots/04-first-pull-request.png)
+
+### Execução das tarefas pelo Codex
+
+![Execução do agente](docs/screenshots/05-agent-execution.png)
+
+### Revisão das implementações
+
+![Issue em revisão](docs/screenshots/06-issue-review.png)
+
+### Acompanhamento do desenvolvimento
+
+![Progresso do desenvolvimento](docs/screenshots/07-development-progress.png)
+
+### Resultados dos testes automatizados
+
+![Testes automatizados](docs/screenshots/08-playwright-tests.png)
+
+### Aplicação final
+
+![Interface da aplicação](docs/screenshots/09-final-application.png)
+
 
 ## 15. Considerações finais
 
