@@ -6,7 +6,7 @@ Aplicação web de gerenciamento de tarefas desenvolvida com React, TypeScript e
 
 Este projeto foi desenvolvido como parte de uma atividade acadêmica sobre **orquestração e observabilidade de agentes de IA**. A proposta consiste em construir uma aplicação To-do List e experimentar um fluxo de desenvolvimento orientado a tarefas, com planejamento, delegação, execução, revisão e integração de código.
 
-O objetivo não é apenas produzir uma aplicação funcional, mas compreender como agentes de IA podem colaborar no desenvolvimento de software sob supervisão humana.
+O objetivo acadêmico é construir uma aplicação funcional e observar como agentes de IA colaboram no desenvolvimento de software sob supervisão humana.
 
 ## 2. Tecnologias
 
@@ -16,14 +16,15 @@ O objetivo não é apenas produzir uma aplicação funcional, mas compreender co
 | TypeScript | Tipagem estática e organização do código |
 | Vite | Ambiente de desenvolvimento e build |
 | CSS | Estilização e responsividade |
-| LocalStorage | Persistência local prevista para as tarefas |
+| Playwright | Testes de ponta a ponta no Chromium |
+| LocalStorage | Persistência local das tarefas no navegador |
 | Git e GitHub | Versionamento e revisão de código |
 | Multica | Orquestração e acompanhamento dos agentes |
 | Codex CLI | Execução das tarefas de desenvolvimento |
 | WSL / Ubuntu | Ambiente local de execução |
 | GitHub CLI | Autenticação e operações com o GitHub |
 
-A aplicação foi planejada sem backend ou banco de dados externo, mantendo os dados no navegador.
+A aplicação funciona no navegador, sem backend ou banco de dados externo.
 
 ## 3. O que é o Multica?
 
@@ -145,7 +146,7 @@ Inicialmente, apenas a TODO-1 foi autorizada. Após a implementação e a resolu
 
 As TODO-2 e TODO-3 foram conduzidas individualmente para acompanhar o comportamento dos agentes e a movimentação das issues no Kanban. A execução da TODO-3 ficou condicionada à integração da TODO-2.
 
-Na etapa seguinte, foi planejada a liberação das TODO-4 a TODO-7 de forma autônoma, respeitando dependências, testes e integração sequencial. A confirmação final dessas entregas depende da conclusão das execuções.
+As TODO-4, TODO-5 e TODO-6 foram integradas em sequência à `main`, nos PRs #4, #5 e #6. A TODO-7 dependia da conclusão da TODO-6 e partiu da `main` com a suíte de testes já integrada.
 
 ## 8. Orquestração e observabilidade
 
@@ -162,7 +163,16 @@ flowchart LR
 - **In Review:** entregas aguardando revisão.
 - **Done:** tarefas finalizadas.
 
-Durante o desenvolvimento, foram acompanhados estados das issues, mensagens dos agentes, commits, verificações e Pull Requests. A observabilidade também permitiu identificar uma falha de publicação no GitHub sem perder o código já implementado.
+
+O Mika organizou as dependências e a delegação no Multica. A coordenação liberou as issues em sequência conforme a revisão e a integração da entrega anterior. O Codex Developer iniciou a execução em **In Progress**, trabalhou em uma branch própria a partir da `main`, executou as verificações locais e abriu um PR individual para a `main`. A entrega seguiu para **In Review**, com o merge e o encerramento sob responsabilidade da coordenação.
+
+Para rastrear uma entrega, abra o projeto **To-do List** no Multica e selecione a issue no Kanban pelo identificador `TODO-N`.
+
+1. Consulte na issue o status, o responsável, os critérios de aceitação e as dependências.
+2. Abra a execução do **Codex Developer** no histórico da issue para acompanhar a atividade. No comentário de entrega, confira os comandos executados, os resultados, as limitações e os anexos.
+3. Abra o PR vinculado para conferir o diff, os commits e as verificações disponíveis no GitHub. O identificador da issue no título do PR, como `TODO-6`, permite o vínculo pela integração do Multica.
+
+A TODO-6 reúne os resultados dos testes e as capturas de desktop e celular emulado no comentário de entrega. O código da suíte está no [PR #6](https://github.com/nribjoaovictor/To-do-list-with-Multica/pull/6).
 
 ## 9. Problema encontrado e solução
 
@@ -185,77 +195,63 @@ Após a correção, a branch original foi publicada sem recriar a implementaçã
 
 Esse episódio demonstrou a importância da supervisão humana, do diagnóstico de falhas e da preservação do trabalho dos agentes.
 
+
 ## 10. Funcionalidades da aplicação
 
-Escopo definido para a versão final:
+- Cadastrar, editar e excluir tarefas.
+- Concluir e reabrir tarefas.
+- Filtrar tarefas por status entre todas, pendentes e concluídas.
+- Atribuir prioridades baixa, média ou alta.
+- Usar a interface responsiva em telas de diferentes tamanhos.
 
-- Cadastro, edição e exclusão de tarefas.
-- Marcação de tarefas como concluídas.
-- Filtros por status: todas, pendentes e concluídas.
-- Prioridades baixa, média e alta.
-- Persistência dos dados no LocalStorage.
-- Interface intuitiva e responsiva.
-
-As funcionalidades e os resultados finais devem ser conferidos após a integração de todas as issues.
+A aplicação salva título, status e prioridade em JSON no LocalStorage, sob a chave `todo-list.tasks`. As tarefas permanecem ao recarregar ou reabrir a aplicação no mesmo navegador, perfil e origem. Limpar os dados do site apaga as tarefas. Cada origem tem seu próprio armazenamento, de modo que endereços com portas diferentes podem mostrar listas distintas. Se o navegador impedir o acesso ao armazenamento, ainda é possível usar a lista durante a sessão atual.
 
 ## 11. Como executar a aplicação
+
+Para executar localmente, use Git, npm e uma versão do Node.js compatível com o `package.json` (20.x a partir de 20.19.0, ou 22.12.0 ou superior). O Multica e o Codex fazem parte do fluxo de desenvolvimento.
 
 ```bash
 git clone https://github.com/nribjoaovictor/To-do-list-with-Multica.git
 cd To-do-list-with-Multica
-npm install
+npm ci
 npm run dev
 ```
 
 Abra o endereço informado pelo Vite no terminal, normalmente `http://localhost:5173`.
 
-Para atualizar uma cópia existente:
-
-```bash
-git switch main
-git pull origin main
-npm install
-```
-
-Para gerar a versão de produção:
+Para verificar os tipos e gerar o build de produção em `dist/`, execute:
 
 ```bash
 npm run build
 ```
 
-Não é necessário instalar o Multica ou o Codex para simplesmente executar a aplicação. Essas ferramentas fazem parte do processo de desenvolvimento.
+## 12. Estrutura do projeto
 
-## 12. Estrutura inicial do projeto
-
-```text
-To-do-list-with-Multica/
-├── src/
-│   ├── types/
-│   │   └── task.ts
-│   ├── App.tsx
-│   └── main.tsx
-├── .gitignore
-├── index.html
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-├── vite.config.ts
-└── README.md
-```
-
-Estrutura registrada na TODO-1. Novos componentes, estilos e arquivos de testes poderão ser adicionados pelas demais issues.
+- `src/App.tsx` contém a interface e os fluxos de tarefas.
+- `src/App.css` define os estilos e o layout responsivo.
+- `src/taskStorage.ts` lê e grava tarefas no LocalStorage.
+- `tests/tasks.spec.ts` contém os testes de ponta a ponta.
+- `playwright.config.ts` configura o Chromium e o servidor usado pelos testes.
 
 ## 13. Testes e validação
 
-Na TODO-1, o agente registrou as seguintes verificações:
+Após executar `npm ci`, instale o Chromium do Playwright e rode a suíte:
 
-| Verificação | Resultado informado |
-|---|---|
-| `npm install` | Dependências instaladas |
-| `npm run dev` | Página inicial e módulos React servidos com HTTP 200 |
-| `npm run build` | Checagem de tipos e compilação concluídas |
+```bash
+npx playwright install chromium
+npm test
+```
 
-A validação final deverá contemplar cadastro, edição, exclusão, conclusão, filtros, prioridades, persistência após recarregar a página e responsividade. Os resultados da suíte final de testes e seu comando de execução devem ser acrescentados após a TODO-6.
+No Linux, caso faltem bibliotecas do sistema para abrir o Chromium, use `npx playwright install --with-deps chromium`. O Playwright inicia o Vite automaticamente em `http://127.0.0.1:4173`. Essa porta precisa estar livre.
+
+A suíte cobre quatro cenários:
+
+1. Validação do título e cadastro com as três prioridades.
+2. Edição do título e da prioridade e exclusão da tarefa selecionada.
+3. Conclusão, reabertura e filtragem por status.
+4. Restauração de título, status e prioridade após recarregar, com preservação das exclusões.
+
+Na TODO-6, os quatro testes passaram no Chromium e `npm run build` foi concluído. A inspeção visual verificou o layout, o foco visível por teclado e a ausência de rolagem horizontal em 1440 × 900 e em 390 × 844. A resolução móvel foi emulada no Chromium.
 
 ## 14. Participação humana e uso de IA
 
@@ -267,7 +263,7 @@ A participação humana incluiu definição do escopo, criação do repositório
 
 O projeto demonstra um fluxo de desenvolvimento orientado a tarefas no qual agentes de IA podem atuar de maneira coordenada. A divisão de responsabilidades, o controle de dependências, o acompanhamento pelo Kanban e a integração via Pull Requests permitem organizar e supervisionar o trabalho.
 
-A experiência também evidencia que a autonomia dos agentes depende de um ambiente corretamente configurado, permissões adequadas e critérios de aceitação claros. A avaliação definitiva da aplicação depende da conclusão e validação das últimas issues.
+A experiência também evidencia que a autonomia dos agentes depende de um ambiente corretamente configurado, permissões adequadas e critérios de aceitação claros.
 
 ## 16. Referências
 
