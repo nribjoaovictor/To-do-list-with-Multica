@@ -14,7 +14,8 @@ main {
 .task-form,
 .task-row,
 .task-actions,
-.task-label {
+.task-label,
+.task-filter {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -32,16 +33,26 @@ main {
   min-width: 0;
 }
 
+.field-priority {
+  flex: 0 1 auto;
+}
+
+.task-filter {
+  margin-top: 1rem;
+}
+
 .task-form button {
   align-self: end;
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
 button,
+select,
 .field input {
   padding: 0.45rem 0.65rem;
   border: 1px solid #657188;

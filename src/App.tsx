@@ -1,18 +1,28 @@
 import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Task } from './types/task'
+import type { Task, TaskPriority, TaskStatus } from './types/task'
 import './App.css'
+
+const priorityLabels: Record<TaskPriority, string> = {
+  low: 'Baixa',
+  medium: 'Média',
+  high: 'Alta',
+}
+
+type StatusFilter = 'all' | TaskStatus
 
 interface TaskFormProps {
   task?: Task
-  onSave: (title: string) => void
+  onSave: (title: string, priority: TaskPriority) => void
   onCancel?: () => void
 }
 
 function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
   const inputId = useId()
   const errorId = useId()
+  const priorityId = useId()
   const [title, setTitle] = useState(task?.title ?? '')
+  const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? 'medium')
   const [hasError, setHasError] = useState(false)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -24,8 +34,9 @@ function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
       return
     }
 
-    onSave(trimmedTitle)
+    onSave(trimmedTitle, priority)
     setTitle('')
+    setPriority('medium')
     setHasError(false)
   }
 
@@ -45,6 +56,18 @@ function TaskForm({ task, onSave, onCancel }: TaskFormProps) {
         />
         {hasError && <p id={errorId} className="error" role="alert">Informe um título para a tarefa.</p>}
       </div>
+      <div className="field field-priority">
+        <label htmlFor={priorityId}>Prioridade</label>
+        <select
+          id={priorityId}
+          value={priority}
+          onChange={(event) => setPriority(event.target.value as TaskPriority)}
+        >
+          {Object.entries(priorityLabels).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </div>
       <button type="submit">{task ? 'Salvar' : 'Adicionar tarefa'}</button>
       {onCancel && <button type="button" onClick={onCancel}>Cancelar</button>}
     </form>
@@ -56,18 +79,22 @@ export default function App() {
   const nextTaskId = useRef(1)
   const [editingId, setEditingId] = useState<string | null>(null)
 
-  function addTask(title: string) {
+  const [filter, setFilter] = useState<StatusFilter>('all')
+  const filterId = useId()
+  const visibleTasks = filter === 'all' ? tasks : tasks.filter((task) => task.status === filter)
+
+  function addTask(title: string, priority: TaskPriority) {
     const task: Task = {
       id: String(nextTaskId.current++),
       title,
       status: 'pending',
-      priority: 'medium',
+      priority,
     }
     setTasks((current) => [...current, task])
   }
 
-  function editTask(id: string, title: string) {
-    setTasks((current) => current.map((task) => task.id === id ? { ...task, title } : task))
+  function editTask(id: string, title: string, priority: TaskPriority) {
+    setTasks((current) => current.map((task) => task.id === id ? { ...task, title, priority } : task))
     setEditingId(null)
   }
 
@@ -87,11 +114,25 @@ export default function App() {
     <main>
       <h1>Lista de tarefas</h1>
       <TaskForm onSave={addTask} />
-      {tasks.length === 0 ? (
-        <p>Nenhuma tarefa cadastrada.</p>
+      <div className="task-filter">
+        <label htmlFor={filterId}>Filtrar por status</label>
+        <select
+          id={filterId}
+          value={filter}
+          onChange={(event) => setFilter(event.target.value as StatusFilter)}
+        >
+          <option value="all">Todas</option>
+          <option value="pending">Pendentes</option>
+          <option value="completed">Concluídas</option>
+        </select>
+      </div>
+      {visibleTasks.length === 0 ? (
+        <p role="status">
+          {tasks.length === 0 ? 'Nenhuma tarefa cadastrada.' : 'Nenhuma tarefa para este filtro.'}
+        </p>
       ) : (
         <ul className="task-list">
-          {tasks.map((task) => (
+          {visibleTasks.map((task) => (
             <li key={task.id}>
               <div className="task-row">
                 <label className="task-label">
@@ -102,6 +143,7 @@ export default function App() {
                   />
                   <span>{task.title}</span>
                 </label>
+                <span>Prioridade: {priorityLabels[task.priority]}</span>
                 <div className="task-actions">
                   <button
                     type="button"
@@ -122,7 +164,7 @@ export default function App() {
               {editingId === task.id && (
                 <TaskForm
                   task={task}
-                  onSave={(title) => editTask(task.id, title)}
+                  onSave={(title, priority) => editTask(task.id, title, priority)}
                   onCancel={() => setEditingId(null)}
                 />
               )}
